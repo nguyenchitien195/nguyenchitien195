@@ -220,28 +220,6 @@ ca, da, ba = inner("about.svg"); ci, di, bi = inner("info.svg")
 # the two bodies reference clip ids from the same counter -> already unique
 write("about_all.svg", svg(1440, 300, f'<rect width="1440" height="300" fill="{BG}"/><g>{ba}</g><g transform="translate(900,0)">{bi}</g>', da + di, ""))
 
-# ======================= TECH STACK PANEL =======================
-def tile(x, y, icon_key, cap, color, i):
-    href = img64(os.path.join(HERE, "icons", f"{icon_key}.svg"), "image/svg+xml")
-    t = f'<g class="drift" style="animation-delay:{i*.4}s">'
-    t += f'<image x="{x+4}" y="{y+4}" width="64" height="64" href="{href}"/></g>'
-    t += f'<text x="{x+36}" y="{y+88}" text-anchor="middle" font-size="12" font-weight="700" font-family="{MONO}" fill="#CBD5E1">{cap}</text>'
-    return t
-COLS = [("FRONTEND", SKY, [("react", "React", "#61DAFB"), ("ts", "TypeScript", "#3B82F6"), ("nextjs", "Next.js", "#F8FAFC"), ("tailwind", "Tailwind", "#38BDF8"), ("vite", "Vite", "#A78BFA"), ("figma", "Figma", "#F472B6")]),
-        ("BACKEND", PINK, [("nodejs", "Node.js", "#84CC16"), ("nestjs", "NestJS", "#F43F5E"), ("postgres", "Postgres", "#60A5FA"), ("cloudflare", "Cloudflare", "#FB923C"), ("vercel", "Vercel", "#F8FAFC"), ("supabase", "Supabase", "#34D399")]),
-        ("DEVOPS &amp; TOOLS", GREEN, [("docker", "Docker", "#38BDF8"), ("git", "Git", "#FB7185"), ("github", "GitHub", "#C4B5FD"), ("linux", "Linux", "#FBBF24"), ("vscode", "VS Code", "#38BDF8"), ("postman", "Postman", "#FB923C")])]
-W5, H5 = 880, 330
-s = f'<rect width="{W5}" height="{H5}" fill="{BG}"/><rect x="2" y="2" width="{W5-4}" height="{H5-4}" fill="none" stroke="{IND}" stroke-width="3"/>'
-n = 0
-for ci_, (name, col, items) in enumerate(COLS):
-    x0 = 24 + ci_ * 284
-    s += f'<rect x="{x0}" y="22" width="260" height="36" fill="#161B45"/><rect x="{x0}" y="22" width="8" height="36" fill="{col}"/>'
-    s += f'<text x="{x0+22}" y="46" font-size="16" font-weight="800" font-family="{MONO}" fill="{col}">{name}</text>'
-    for k, (lab, cap, c) in enumerate(items):
-        s += tile(x0 + 8 + (k % 3) * 84, 78 + (k // 3) * 110, lab, cap, c, n); n += 1
-    if ci_ < 2: s += f'<rect x="{x0+272}" y="30" width="2" height="270" fill="{IND}" opacity=".7"/>'
-write("stack.svg", svg(W5, H5, s))
-
 # ======================= BUTTONS (28px, dark, adjacent = one strip) =======================
 def btn(name, text, color):
     w = 26 + len(text) * 10 + 14
@@ -324,23 +302,6 @@ for i, (k, v, c) in enumerate([("location", "Vietnam (UTC+7)", LSKY), ("role", "
     si += f'<text x="160" y="{y}" font-size="16" font-family="{MONO}" font-weight="700" fill="{LINK}">{v}</text>'
 si += f'<rect class="bl" x="22" y="{82+6*34-10}" width="10" height="16" fill="{LAMB}"/>'
 write("about_all_light.svg", svg(1440, 300, f'<rect width="1440" height="300" fill="{LBG}"/><g>{sa}</g><g transform="translate(900,0)">{si}</g>', "", c_lc))
-
-# --- TECH STACK LIGHT ---
-sl = f'<rect width="880" height="330" fill="{LBG}"/><rect x="2" y="2" width="876" height="326" fill="none" stroke="{LIND}" stroke-width="3"/>'
-LCOLS = [("FRONTEND", LSKY, COLS[0][2]), ("BACKEND", LPNK, COLS[1][2]), ("DEVOPS &amp; TOOLS", LGRN, COLS[2][2])]
-n = 0
-for ci_, (name, col, items) in enumerate(LCOLS):
-    x0 = 24 + ci_ * 284
-    sl += f'<rect x="{x0}" y="22" width="260" height="36" fill="#EEF2FF"/><rect x="{x0}" y="22" width="8" height="36" fill="{col}"/>'
-    sl += f'<text x="{x0+22}" y="46" font-size="16" font-weight="800" font-family="{MONO}" fill="{LINK}">{name}</text>'
-    for k, (icon_key, cap, _c) in enumerate(items):
-        tx, ty = x0 + 8 + (k % 3) * 84, 78 + (k // 3) * 110
-        href = img64(os.path.join(HERE, "icons_light", f"{icon_key}.svg"), "image/svg+xml")
-        sl += f'<g class="drift" style="animation-delay:{n*.4}s"><image x="{tx+4}" y="{ty+4}" width="64" height="64" href="{href}"/></g>'
-        sl += f'<text x="{tx+36}" y="{ty+88}" text-anchor="middle" font-size="12" font-weight="700" font-family="{MONO}" fill="{LINK}">{cap}</text>'
-        n += 1
-    if ci_ < 2: sl += f'<rect x="{x0+272}" y="30" width="2" height="270" fill="{LIND}" opacity=".9"/>'
-write("stack_light.svg", svg(880, 330, sl))
 
 # --- BUTTONS LIGHT ---
 def btn_light(name, text, color):
@@ -478,4 +439,102 @@ def build_iso_stack():
     write("stack.svg", out_svg)
 
 build_iso_stack()
+
+# ======================= RPG INVENTORY TECH STACK (EXACT PIXEL FRAMES + TRANSPARENT GUTTERS) =======================
+def build_rpg_stack():
+    RW, RH = 980, 349
+    frames_href = img64(os.path.join(HERE, "src", "rpg_frames.png"), "image/png")
+    rcss = """
+    @keyframes ledRun{to{stroke-dashoffset:-1280}}
+    .ledrun{animation:ledRun 5s linear infinite}
+    @keyframes iconBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+    .ibob{animation:iconBob 3s ease-in-out infinite}
+    @keyframes slotGlow{0%,100%{opacity:.5}50%{opacity:1}}
+    .sglow{animation:slotGlow 3.2s ease-in-out infinite}
+    """
+    rdefs = (
+        '<filter id="rglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/>'
+        '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+        '<mask id="ledMask"><rect width="980" height="349" fill="#fff"/>'
+        '<rect x="74" y="0" width="171" height="36" fill="#000"/>'
+        '<rect x="404" y="0" width="171" height="36" fill="#000"/>'
+        '<rect x="703" y="0" width="233" height="36" fill="#000"/></mask>'
+    )
+
+    SKILL_LIGHT = {"react", "ts", "nextjs", "tailwind", "vite", "figma", "nodejs", "nestjs", "postgres", "cloudflare", "docker", "git", "linux", "vscode", "postman"}
+    DARK_INVERT = {"shadcnui", "threejs", "socketio", "codex"}
+
+    def rpg_icon(key):
+        if key in SKILL_LIGHT:
+            return img64(os.path.join(HERE, "icons_light", f"{key}.svg"), "image/svg+xml")
+        if key == "python":
+            raw = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M15.8 3C11.2 3 11.5 5 11.5 5v3.2h5v1H9.2S5 8.7 5 14.3s3.6 5.4 3.6 5.4h2.2v-2.8s-.1-3.6 3.5-3.6h6.1s3.4.1 3.4-3.3V6.3S24.3 3 15.8 3zm-3.2 2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z" fill="#3776AB"/><path d="M16.2 29c4.6 0 4.3-2 4.3-2v-3.2h-5v-1h7.3s4.2.5 4.2-5.1-3.6-5.4-3.6-5.4h-2.2v2.8s.1 3.6-3.5 3.6h-6.1s-3.4-.1-3.4 3.3v3.7S7.7 29 16.2 29zm3.2-2a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2z" fill="#FFD43B"/></svg>'
+        elif key == "tanstack":
+            raw = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#FEF3C7"/><circle cx="16" cy="12" r="7" fill="#F59E0B"/><path d="M4 25 Q16 17 28 25 L28 29 L4 29 Z" fill="#10B981"/><path d="M16 21 L16 11 M16 11 L9 14 M16 11 L23 14 M16 11 L12 8 M16 11 L20 8" stroke="#065F46" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'
+        elif key == "zustand":
+            raw = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="8" cy="10" r="4.2" fill="#78350F"/><circle cx="24" cy="10" r="4.2" fill="#78350F"/><circle cx="8" cy="10" r="2" fill="#D97706"/><circle cx="24" cy="10" r="2" fill="#D97706"/><circle cx="16" cy="17.5" r="10.5" fill="#92400E"/><ellipse cx="16" cy="20.5" rx="5.5" ry="4.2" fill="#FDE68A"/><circle cx="11.8" cy="15.2" r="1.7" fill="#111"/><circle cx="20.2" cy="15.2" r="1.7" fill="#111"/><ellipse cx="16" cy="19.2" rx="2.2" ry="1.6" fill="#451A03"/></svg>'
+        elif key == "antigravity":
+            raw = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="ag" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#4285F4"/><stop offset="35%" stop-color="#34A853"/><stop offset="70%" stop-color="#FBBC05"/><stop offset="100%" stop-color="#EA4335"/></linearGradient></defs><path d="M6 26 C10 12 13 6 16 6 C19 6 22 12 26 26 C23 22 19.5 19.5 16 19.5 C12.5 19.5 9 22 6 26 Z" fill="url(#ag)"/></svg>'
+        else:
+            raw = open(os.path.join(HERE, "icons_iso", f"{key}.svg")).read()
+            if key in DARK_INVERT:
+                raw = raw.replace("#111827", "#F8FAFC").replace("currentColor", "#F8FAFC").replace('fill="#000"', 'fill="#F8FAFC"')
+        return "data:image/svg+xml;base64," + base64.b64encode(raw.encode()).decode()
+
+    GROUPS = [
+        (4, "#38BDF8", "#7DD3FC", "#0C2136", [
+            ("react", "React"), ("ts", "TypeScript"), ("nextjs", "Next.js"), ("antdesign", "Ant Design"),
+            ("tailwind", "Tailwind"), ("vite", "Vite"), ("figma", "Figma"), ("tanstack", "TanStack"),
+            ("shadcnui", "Shadcn UI"), ("threejs", "Three.js"), ("zustand", "Zustand"), ("pnpm", "pnpm"),
+            ("playwright", "Playwright"),
+        ]),
+        (334, "#C084FC", "#F0ABFC", "#1F1238", [
+            ("nodejs", "Node.js"), ("nestjs", "NestJS"), ("postgres", "Postgres"), ("python", "Python"),
+            ("strapi", "Strapi"), ("socketio", "Socket.IO"), ("redis", "Redis"), ("mongodb", "MongoDB"),
+            ("elasticsearch", "Elasticsearch"),
+        ]),
+        (664, "#34D399", "#6EE7B7", "#0D282C", [
+            ("docker", "Docker"), ("git", "Git"), ("linux", "Linux"), ("vscode", "VS Code"),
+            ("postman", "Postman"), ("nginx", "Nginx"), ("cloudflare", "Cloudflare"), ("traefik", "Traefik"),
+            ("codex", "Codex"), ("antigravity", "Antigravity"),
+        ]),
+    ]
+
+    # Exact pixel-art RPG frames + ribbons with 100% transparent gutters
+    body = f'<image width="{RW}" height="{RH}" href="{frames_href}" style="image-rendering:pixelated"/>'
+
+    idx = 0
+    for gi, (gx, col, hi_col, slot_bg, items) in enumerate(GROUPS):
+        # 1. Animated running neon LED chasing around each RPG frame perimeter (masked behind ribbon)
+        body += (
+            f'<g mask="url(#ledMask)"><rect class="ledrun" x="{gx}" y="20" width="311" height="325" fill="none" '
+            f'stroke="{hi_col}" stroke-width="3" stroke-dasharray="120 1160" stroke-linecap="square" '
+            f'filter="url(#rglow)" style="animation-delay:{-gi*1.6:.1f}s"/>'
+            f'<rect class="ledrun" x="{gx}" y="20" width="311" height="325" fill="none" '
+            f'stroke="#FFFFFF" stroke-width="1.3" stroke-dasharray="45 1235" stroke-linecap="square" '
+            f'style="animation-delay:{-gi*1.6:.1f}s"/></g>'
+        )
+        # 2. 4-column stepped pixel-art icon slots inside each frame
+        for k, (ikey, ilab) in enumerate(items):
+            col_i, row_i = k % 4, k // 4
+            sx = gx + 17 + col_i * 72
+            sy = 46 + row_i * 73
+            href = rpg_icon(ikey)
+            delay = (idx * 0.19) % 3.0
+            slot_path = (f"M {sx+3},{sy} L {sx+55},{sy} L {sx+55},{sy+3} L {sx+58},{sy+3} "
+                         f"L {sx+58},{sy+51} L {sx+55},{sy+51} L {sx+55},{sy+54} L {sx+3},{sy+54} "
+                         f"L {sx+3},{sy+51} L {sx},{sy+51} L {sx},{sy+3} L {sx+3},{sy+3} Z")
+            body += (
+                f'<path d="{slot_path}" fill="{slot_bg}" stroke="#090D1C" stroke-width="2.5" shape-rendering="crispEdges"/>'
+                f'<path class="sglow" d="{slot_path}" fill="none" stroke="{col}" stroke-width="1.8" shape-rendering="crispEdges" style="animation-delay:{delay:.2f}s"/>'
+                f'<g class="ibob" style="animation-delay:{delay:.2f}s">'
+                f'<image x="{sx+12}" y="{sy+10}" width="34" height="34" href="{href}"/>'
+                f'</g>'
+                f'<text x="{sx+29}" y="{sy+66}" text-anchor="middle" font-size="9.2" font-weight="700" font-family="{SANS}" fill="#F1F5F9">{ilab}</text>'
+            )
+            idx += 1
+
+    write("stack_grid.svg", svg(RW, RH, body, rdefs, rcss))
+
+build_rpg_stack()
 print("done")
