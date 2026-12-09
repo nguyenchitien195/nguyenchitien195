@@ -138,14 +138,13 @@ write("hero.svg", svg(W, H, b, hero_defs, css))
 # ======================= SECTION TITLES =======================
 def title(name, text, color=SKY, w=880):
     tw = len(text) * 17
-    s = f'<rect width="{w}" height="52" fill="{BG}"/><rect x="0" y="12" width="8" height="28" fill="{color}"/><rect x="8" y="12" width="4" height="28" fill="{IND3}"/>'
-    s += typed(26, 36, text, 0.2, 0.1, 8, 26, color, tw, 800, MONO)
-    s += f'<rect class="bl" x="{26+tw+6}" y="14" width="12" height="24" fill="{GOLD}"/>'
-    s += f'<rect x="{26+tw+30}" y="25" width="{w-(26+tw+30)-8}" height="2" fill="{IND3}" opacity=".6"/>'
-    for i in range(6):
-        s += f'<rect class="tw" x="{w-24+i*0}" y="{8+i*7}" width="4" height="4" fill="{GOLD if i%2 else PINK}" style="animation-delay:{i*.4}s"/>' if False else ""
-    s += f'<rect x="{w-8}" y="12" width="8" height="8" fill="{GOLD}"/><rect x="{w-16}" y="12" width="4" height="4" fill="{PINK}"/>'
-    write(f"title_{name}.svg", svg(w, 52, s))
+    s = f'<rect width="{w}" height="80" fill="{BG}"/><g transform="translate(0,22)">'
+    s += f'<rect x="16" y="12" width="8" height="28" fill="{color}"/><rect x="24" y="12" width="4" height="28" fill="{IND3}"/>'
+    s += typed(42, 36, text, 0.2, 0.1, 8, 26, color, tw, 800, MONO)
+    s += f'<rect class="bl" x="{42+tw+6}" y="14" width="12" height="24" fill="{GOLD}"/>'
+    s += f'<rect x="{42+tw+30}" y="25" width="{w-(42+tw+30)-24}" height="2" fill="{IND3}" opacity=".6"/>'
+    s += f'<rect x="{w-24}" y="12" width="8" height="8" fill="{GOLD}"/><rect x="{w-32}" y="12" width="4" height="4" fill="{PINK}"/></g>'
+    write(f"title_{name}.svg", svg(w, 80, s))
 
 title("about", "./about-me"); title("stack", "tech-stack --list"); title("stats", "git log --stats", PINK)
 title("projects", "ls ~/projects", GREEN); title("contact", "ping --me", GOLD)
@@ -225,18 +224,15 @@ ca, da, ba = inner("about.svg"); ci, di, bi = inner("info.svg")
 write("about_all.svg", svg(1440, 300, f'<rect width="1440" height="300" fill="{BG}"/><g>{ba}</g><g transform="translate(900,0)">{bi}</g>', da + di, ""))
 
 # ======================= TECH STACK PANEL =======================
-def tile(x, y, label, cap, color, i):
-    px = 4
-    t = f'<g class="drift" style="animation-delay:{i*.5}s">'
-    t += f'<rect x="{x+px}" y="{y}" width="{72-2*px}" height="72" fill="#1A1F4D"/><rect x="{x}" y="{y+px}" width="72" height="{72-2*px}" fill="#1A1F4D"/>'
-    t += f'<rect x="{x+px}" y="{y}" width="{72-2*px}" height="3" fill="{color}"/><rect x="{x+px}" y="{y+69}" width="{72-2*px}" height="3" fill="#0B1029"/>'
-    t += f'<rect x="{x+10}" y="{y+10}" width="4" height="4" fill="{color}" opacity=".6"/>'
-    t += f'<text x="{x+36}" y="{y+46}" text-anchor="middle" font-size="28" font-weight="800" font-family="{MONO}" fill="{color}">{label}</text></g>'
-    t += f'<text x="{x+36}" y="{y+90}" text-anchor="middle" font-size="12" font-weight="700" font-family="{MONO}" fill="#CBD5E1">{cap}</text>'
+def tile(x, y, icon_key, cap, color, i):
+    href = img64(os.path.join(HERE, "icons", f"{icon_key}.svg"), "image/svg+xml")
+    t = f'<g class="drift" style="animation-delay:{i*.4}s">'
+    t += f'<image x="{x+4}" y="{y+4}" width="64" height="64" href="{href}"/></g>'
+    t += f'<text x="{x+36}" y="{y+88}" text-anchor="middle" font-size="12" font-weight="700" font-family="{MONO}" fill="#CBD5E1">{cap}</text>'
     return t
-COLS = [("FRONTEND", SKY, [("Rx", "React", "#61DAFB"), ("TS", "TypeScript", "#3B82F6"), ("Nx", "Next.js", "#F8FAFC"), ("Tw", "Tailwind", "#38BDF8"), ("Vt", "Vite", "#A78BFA"), ("Fg", "Figma", "#F472B6")]),
-        ("BACKEND", PINK, [("Js", "Node.js", "#84CC16"), ("Ns", "NestJS", "#F43F5E"), ("Pg", "Postgres", "#60A5FA"), ("Cf", "Cloudflare", "#FB923C"), ("Vc", "Vercel", "#F8FAFC"), ("Sb", "Supabase", "#34D399")]),
-        ("DEVOPS &amp; TOOLS", GREEN, [("Dk", "Docker", "#38BDF8"), ("Gt", "Git", "#FB7185"), ("Gh", "GitHub", "#C4B5FD"), ("Lx", "Linux", "#FBBF24"), ("VS", "VS Code", "#38BDF8"), ("Pm", "Postman", "#FB923C")])]
+COLS = [("FRONTEND", SKY, [("react", "React", "#61DAFB"), ("ts", "TypeScript", "#3B82F6"), ("nextjs", "Next.js", "#F8FAFC"), ("tailwind", "Tailwind", "#38BDF8"), ("vite", "Vite", "#A78BFA"), ("figma", "Figma", "#F472B6")]),
+        ("BACKEND", PINK, [("nodejs", "Node.js", "#84CC16"), ("nestjs", "NestJS", "#F43F5E"), ("postgres", "Postgres", "#60A5FA"), ("cloudflare", "Cloudflare", "#FB923C"), ("vercel", "Vercel", "#F8FAFC"), ("supabase", "Supabase", "#34D399")]),
+        ("DEVOPS &amp; TOOLS", GREEN, [("docker", "Docker", "#38BDF8"), ("git", "Git", "#FB7185"), ("github", "GitHub", "#C4B5FD"), ("linux", "Linux", "#FBBF24"), ("vscode", "VS Code", "#38BDF8"), ("postman", "Postman", "#FB923C")])]
 W5, H5 = 880, 330
 s = f'<rect width="{W5}" height="{H5}" fill="{BG}"/><rect x="2" y="2" width="{W5-4}" height="{H5-4}" fill="none" stroke="{IND}" stroke-width="3"/>'
 n = 0
