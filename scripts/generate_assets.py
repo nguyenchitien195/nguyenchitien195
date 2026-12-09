@@ -84,7 +84,6 @@ hero_defs += (f'<linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-co
 
 b = f'<image width="{W}" height="{H}" href="{img64(os.path.join(HERE, "src", "hero_base.jpg"), "image/jpeg")}"/>'
 # hide the baked-in text/icons: fade into flat panel colour, extend sparkle area
-b += f'<rect x="1160" y="0" width="{W-1160}" height="{H}" fill="url(#fade)"/>'
 css = ""
 # --- light atmosphere
 b += glow(1000, 112, 110, 7, "#A855F7", delay=0)          # purple shelf LED
@@ -95,24 +94,23 @@ b += glow(1085, 372, 18, 18, "#22D3EE", cls="flick", delay=1.1, blur=6)
 # --- code running on screens
 for (x, y, w, h, bgc, seed, sp) in [(98, 160, 82, 96, "#2A375A", 1, 6), (822, 170, 92, 88, "#253356", 2, 7)]:
     body, c = code_screen(x, y, w, h, bgc, seed, sp); b += body; css += c
-# digital clock (7-seg), ticks every minute from generation time (Vietnam, UTC+7)
+# digital counter 00:00 -> 99:99 (+1 every second, independent per-digit periods = ~3KB)
 SEG = {"0":"abcdef","1":"bc","2":"abdeg","3":"abcdg","4":"bcfg","5":"acdfg","6":"acdefg","7":"abc","8":"abcdefg","9":"abcfg"}
 def seg_rects(x, y):  # 7px wide, 14px tall digit
     return {"a":(x+1,y,5,2),"b":(x+5,y+1,2,6),"c":(x+5,y+7,2,6),"d":(x+1,y+12,5,2),"e":(x,y+7,2,6),"f":(x,y+1,2,6),"g":(x+1,y+6,5,2)}
-start_min = 0
-b += '<rect x="853" y="285" width="46" height="22" fill="#0C2431"/>'
-for k, dx in enumerate([856, 865, 881, 890]):
-    for sname, (rx_, ry_, rw_, rh_) in seg_rects(dx, 289).items():
-        def digit_at(m):
-            m %= 1440; hh, mm = divmod(m, 60); return f"{hh:02d}{mm:02d}"[k]
-        times, vals, prev = [], [], None
-        for m in range(1440):
-            v = 1 if sname in SEG[digit_at(start_min + m)] else 0
-            if v != prev: times.append(m / 1440); vals.append(v); prev = v
-        if times[0] != 0: times.insert(0, 0); vals.insert(0, vals[0])
-        b += (f'<rect x="{rx_}" y="{ry_}" width="{rw_}" height="{rh_}" fill="#67E8F9" opacity="{vals[0]}">'
-              f'<animate attributeName="opacity" dur="86400s" repeatCount="indefinite" calcMode="discrete" keyTimes="{";".join(f"{t:.6f}" for t in times)}" values="{";".join(map(str, vals))}"/></rect>')
-b += '<g class="bl"><rect x="876" y="292" width="2" height="2" fill="#67E8F9"/><rect x="876" y="299" width="2" height="2" fill="#67E8F9"/></g>'
+def counter_clock():
+    o = '<rect x="853" y="285" width="46" height="22" fill="#0C2431"/>'
+    for dx, dur in [(856, 10000), (865, 1000), (881, 100), (890, 10)]:
+        for sname, (rx_, ry_, rw_, rh_) in seg_rects(dx, 289).items():
+            times, vals, prev = [], [], None
+            for d in range(10):
+                v = 1 if sname in SEG[str(d)] else 0
+                if v != prev: times.append(d / 10); vals.append(v); prev = v
+            o += (f'<rect x="{rx_}" y="{ry_}" width="{rw_}" height="{rh_}" fill="#67E8F9" opacity="{vals[0]}">'
+                  f'<animate attributeName="opacity" dur="{dur}s" repeatCount="indefinite" calcMode="discrete" keyTimes="{";".join(f"{t:.1f}" for t in times)}" values="{";".join(map(str, vals))}"/></rect>')
+    o += '<g class="bl"><rect x="876" y="292" width="2" height="2" fill="#67E8F9"/><rect x="876" y="299" width="2" height="2" fill="#67E8F9"/></g>'
+    return o
+b += counter_clock()
 # --- steaming coffee
 for i, (dx, d) in enumerate([(0, 0), (6, 1.2), (-5, 2.4)]):
     b += f'<g class="steam" style="animation-delay:{d}s"><rect x="{289+dx}" y="372" width="5" height="5" fill="#E2E8F0"/><rect x="{293+dx}" y="368" width="4" height="4" fill="#CBD5E1"/></g>'
@@ -268,20 +266,8 @@ bl += f'<ellipse class="flick" cx="1085" cy="372" rx="16" ry="16" fill="#22D3EE"
 lcss = ""
 for (x, y, w, h, bgc, seed, sp) in [(98, 160, 82, 96, "#2A375A", 11, 6), (822, 170, 92, 88, "#253356", 12, 7)]:
     body, c = code_screen(x, y, w, h, bgc, seed, sp); bl += body; lcss += c
-# ticking 00:00 digital clock
-bl += '<rect x="853" y="285" width="46" height="22" fill="#0C2431"/>'
-for k, dx in enumerate([856, 865, 881, 890]):
-    for sname, (rx_, ry_, rw_, rh_) in seg_rects(dx, 289).items():
-        def digit_at_l(m):
-            m %= 1440; hh, mm = divmod(m, 60); return f"{hh:02d}{mm:02d}"[k]
-        times, vals, prev = [], [], None
-        for m in range(1440):
-            v = 1 if sname in SEG[digit_at_l(m)] else 0
-            if v != prev: times.append(m / 1440); vals.append(v); prev = v
-        if times[0] != 0: times.insert(0, 0); vals.insert(0, vals[0])
-        bl += (f'<rect x="{rx_}" y="{ry_}" width="{rw_}" height="{rh_}" fill="#67E8F9" opacity="{vals[0]}">'
-               f'<animate attributeName="opacity" dur="86400s" repeatCount="indefinite" calcMode="discrete" keyTimes="{";".join(f"{t:.6f}" for t in times)}" values="{";".join(map(str, vals))}"/></rect>')
-bl += '<g class="bl"><rect x="876" y="292" width="2" height="2" fill="#67E8F9"/><rect x="876" y="299" width="2" height="2" fill="#67E8F9"/></g>'
+# ticking 00:00 -> 99:99 digital counter (+1/s)
+bl += counter_clock()
 # steaming coffee
 for dx, d in [(0, 0), (6, 1.2), (-5, 2.4)]:
     bl += f'<g class="steam" style="animation-delay:{d}s"><rect x="{289+dx}" y="372" width="5" height="5" fill="#FFFFFF"/><rect x="{293+dx}" y="368" width="4" height="4" fill="#E2E8F0"/></g>'
