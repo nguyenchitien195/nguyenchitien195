@@ -99,8 +99,7 @@ for (x, y, w, h, bgc, seed, sp) in [(98, 160, 82, 96, "#2A375A", 1, 6), (822, 17
 SEG = {"0":"abcdef","1":"bc","2":"abdeg","3":"abcdg","4":"bcfg","5":"acdfg","6":"acdefg","7":"abc","8":"abcdefg","9":"abcfg"}
 def seg_rects(x, y):  # 7px wide, 14px tall digit
     return {"a":(x+1,y,5,2),"b":(x+5,y+1,2,6),"c":(x+5,y+7,2,6),"d":(x+1,y+12,5,2),"e":(x,y+7,2,6),"f":(x,y+1,2,6),"g":(x+1,y+6,5,2)}
-now = datetime.datetime.utcnow() + datetime.timedelta(hours=7)
-start_min = now.hour * 60 + now.minute
+start_min = 0
 b += '<rect x="853" y="285" width="46" height="22" fill="#0C2431"/>'
 for k, dx in enumerate([856, 865, 881, 890]):
     for sname, (rx_, ry_, rw_, rh_) in seg_rects(dx, 289).items():
