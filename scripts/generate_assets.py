@@ -260,7 +260,6 @@ hl_defs = "".join(f'<filter id="lb{b}" x="-50%" y="-50%" width="200%" height="20
 hl_defs += (f'<linearGradient id="lfade" x1="0" x2="1"><stop offset="0" stop-color="{LBG}" stop-opacity="0"/><stop offset=".10" stop-color="{LBG}"/><stop offset="1" stop-color="{LBG}"/></linearGradient>'
             '<linearGradient id="lttl" x1="0" x2="1"><stop offset="0" stop-color="#4F46E5"/><stop offset="1" stop-color="#9333EA"/></linearGradient>')
 bl = f'<image width="{W}" height="{H}" href="{img64(os.path.join(HERE, "src", "hero_light_base.jpg"), "image/jpeg")}"/>'
-bl += f'<rect x="1140" y="0" width="{W-1140}" height="{H}" fill="url(#lfade)"/>'
 # sun glow + RGB PC tower glow
 bl += f'<ellipse class="pulse" cx="668" cy="78" rx="46" ry="46" fill="#FEF08A" filter="url(#lb14)" style="mix-blend-mode:screen"/>'
 bl += f'<ellipse class="flick" cx="1085" cy="345" rx="22" ry="38" fill="#F472B6" filter="url(#lb8)" style="mix-blend-mode:screen"/>'
@@ -293,12 +292,13 @@ for _ in range(22):
     bl += f'<rect class="tw" x="{x}" y="{y}" width="{random.choice([3,4])}" height="{random.choice([3,4])}" fill="{random.choice([LIND3, LAMB, LPNK, LSKY])}" style="animation-delay:{random.random()*3:.2f}s"/>'
 # typed text on right panel (same layout as dark)
 T = 14
-bl += typed(cx(330), 150, "Hi there!", 0.3, 0.14, T, 66, "url(#lttl)", 330, 800)
-bl += f'<g class="wave"><text x="{cx(330)+352}" y="150" font-size="58">👋</text></g>'
-bl += typed(cx(372), 222, "I\'m a Developer", 2.4, 0.12, T, 46, LINK, 372, 700)
-bl += typed(cx(430), 282, "Code · Build · Explore · Repeat", 4.9, 0.08, T, 24, LSUB, 430, 500)
-bl += f'<rect class="bl" x="{cx(430)+436}" y="262" width="12" height="24" fill="{LAMB}"/>'
-bl += f'<text x="1490" y="340" text-anchor="middle" font-size="15" font-family="{MONO}" fill="{LIND3}" class="pulse">&gt; lofi.play() ♪</text>'
+def cxl(wd): return 1430 - wd / 2
+bl += typed(cxl(330), 150, "Hi there!", 0.3, 0.14, T, 66, "url(#lttl)", 330, 800)
+bl += f'<g class="wave"><text x="{cxl(330)+352}" y="150" font-size="58">👋</text></g>'
+bl += typed(cxl(372), 222, "I\'m a Developer", 2.4, 0.12, T, 46, LINK, 372, 700)
+bl += typed(cxl(430), 282, "Code · Build · Explore · Repeat", 4.9, 0.08, T, 24, "#334155", 430, 600)
+bl += f'<rect class="bl" x="{cxl(430)+436}" y="262" width="12" height="24" fill="{LAMB}"/>'
+bl += f'<text x="1430" y="340" text-anchor="middle" font-size="15" font-family="{MONO}" fill="{LIND3}" class="pulse">&gt; lofi.play() ♪</text>'
 write("hero_light.svg", svg(W, H, bl, hl_defs, lcss))
 
 # --- SECTION TITLES LIGHT ---
