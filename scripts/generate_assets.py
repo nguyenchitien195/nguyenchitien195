@@ -212,4 +212,48 @@ for i, (k, v, c) in enumerate([("location", "Vietnam (UTC+7)", SKY), ("role", "F
     s += f'<text x="160" y="{y}" font-size="16" font-family="{MONO}" font-weight="700" fill="#E0E7FF">{v}</text>'
 s += f'<rect class="bl" x="22" y="{82+6*34-10}" width="10" height="16" fill="{GOLD}"/>'
 write("info.svg", svg(W4, H4, s))
+
+# ======================= COMBINED ABOUT PANEL (no white table gutters) =======================
+def inner(name):
+    t = open(os.path.join(OUT, name)).read()
+    css = t[t.index("<style>")+7:t.index("</style>")]
+    dfs = t[t.index("<defs>")+6:t.index("</defs>")]
+    body = t[t.index("</defs>")+7:-6]
+    return css, dfs, body
+ca, da, ba = inner("about.svg"); ci, di, bi = inner("info.svg")
+# the two bodies reference clip ids from the same counter -> already unique
+write("about_all.svg", svg(1440, 300, f'<rect width="1440" height="300" fill="{BG}"/><g>{ba}</g><g transform="translate(900,0)">{bi}</g>', da + di, ""))
+
+# ======================= TECH STACK PANEL =======================
+def tile(x, y, label, cap, color, i):
+    px = 4
+    t = f'<g class="drift" style="animation-delay:{i*.5}s">'
+    t += f'<rect x="{x+px}" y="{y}" width="{72-2*px}" height="72" fill="#1A1F4D"/><rect x="{x}" y="{y+px}" width="72" height="{72-2*px}" fill="#1A1F4D"/>'
+    t += f'<rect x="{x+px}" y="{y}" width="{72-2*px}" height="3" fill="{color}"/><rect x="{x+px}" y="{y+69}" width="{72-2*px}" height="3" fill="#0B1029"/>'
+    t += f'<rect x="{x+10}" y="{y+10}" width="4" height="4" fill="{color}" opacity=".6"/>'
+    t += f'<text x="{x+36}" y="{y+46}" text-anchor="middle" font-size="28" font-weight="800" font-family="{MONO}" fill="{color}">{label}</text></g>'
+    t += f'<text x="{x+36}" y="{y+90}" text-anchor="middle" font-size="12" font-weight="700" font-family="{MONO}" fill="#CBD5E1">{cap}</text>'
+    return t
+COLS = [("FRONTEND", SKY, [("Rx", "React", "#61DAFB"), ("TS", "TypeScript", "#3B82F6"), ("Nx", "Next.js", "#F8FAFC"), ("Tw", "Tailwind", "#38BDF8"), ("Vt", "Vite", "#A78BFA"), ("Fg", "Figma", "#F472B6")]),
+        ("BACKEND", PINK, [("Js", "Node.js", "#84CC16"), ("Ns", "NestJS", "#F43F5E"), ("Pg", "Postgres", "#60A5FA"), ("Cf", "Cloudflare", "#FB923C"), ("Vc", "Vercel", "#F8FAFC"), ("Sb", "Supabase", "#34D399")]),
+        ("DEVOPS &amp; TOOLS", GREEN, [("Dk", "Docker", "#38BDF8"), ("Gt", "Git", "#FB7185"), ("Gh", "GitHub", "#C4B5FD"), ("Lx", "Linux", "#FBBF24"), ("VS", "VS Code", "#38BDF8"), ("Pm", "Postman", "#FB923C")])]
+W5, H5 = 880, 330
+s = f'<rect width="{W5}" height="{H5}" fill="{BG}"/><rect x="2" y="2" width="{W5-4}" height="{H5-4}" fill="none" stroke="{IND}" stroke-width="3"/>'
+n = 0
+for ci_, (name, col, items) in enumerate(COLS):
+    x0 = 24 + ci_ * 284
+    s += f'<rect x="{x0}" y="22" width="260" height="36" fill="#161B45"/><rect x="{x0}" y="22" width="8" height="36" fill="{col}"/>'
+    s += f'<text x="{x0+22}" y="46" font-size="16" font-weight="800" font-family="{MONO}" fill="{col}">{name}</text>'
+    for k, (lab, cap, c) in enumerate(items):
+        s += tile(x0 + 8 + (k % 3) * 84, 78 + (k // 3) * 110, lab, cap, c, n); n += 1
+    if ci_ < 2: s += f'<rect x="{x0+272}" y="30" width="2" height="270" fill="{IND}" opacity=".7"/>'
+write("stack.svg", svg(W5, H5, s))
+
+# ======================= BUTTONS (28px, dark, adjacent = one strip) =======================
+def btn(name, text, color):
+    w = 26 + len(text) * 10 + 14
+    s = (f'<rect width="{w}" height="28" fill="{BG}"/><rect width="6" height="28" fill="{color}"/>'
+         f'<text x="18" y="19" font-size="12" font-weight="800" font-family="{MONO}" letter-spacing="1.5" fill="#E0E7FF">{text}</text>')
+    write(f"btn_{name}.svg", svg(w, 28, s))
+btn("portfolio", "PORTFOLIO", SKY); btn("contact", "CONTACT", PINK); btn("email", "EMAIL", PINK); btn("github", "GITHUB", "#C4B5FD")
 print("done")
