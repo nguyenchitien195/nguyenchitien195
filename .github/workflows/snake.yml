@@ -21,9 +21,12 @@ jobs:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
             dist/snake.svg?palette=github-dark&color_snake=%23FBBF24&color_dots=%231E1B4B,%23312E81,%234338CA,%236366F1,%23A5B4FC
+            dist/snake_light.svg?palette=github-light&color_snake=%234F46E5&color_dots=%23E2E8F0,%23C7D2FE,%23A5B4FC,%23818CF8,%234F46E5
 
-      - name: Add dark indigo background
-        run: sed -i -E '0,/<svg[^>]*>/s//&<rect x="-5000" y="-5000" width="10000" height="10000" fill="#0F1432"\/>/' dist/snake.svg
+      - name: Add theme-matched backgrounds
+        run: |
+          sed -i -E '0,/<svg[^>]*>/s//&<rect x="-5000" y="-5000" width="10000" height="10000" fill="#0F1432"\/>/' dist/snake.svg
+          sed -i -E '0,/<svg[^>]*>/s//&<rect x="-5000" y="-5000" width="10000" height="10000" fill="#F8FAFC"\/>/' dist/snake_light.svg
 
       - uses: crazy-max/ghaction-github-pages@v3.1.0
         with:

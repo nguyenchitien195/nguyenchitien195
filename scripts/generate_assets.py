@@ -251,4 +251,136 @@ def btn(name, text, color):
          f'<text x="18" y="19" font-size="12" font-weight="800" font-family="{MONO}" letter-spacing="1.5" fill="#E0E7FF">{text}</text>')
     write(f"btn_{name}.svg", svg(w, 28, s))
 btn("portfolio", "PORTFOLIO", SKY); btn("contact", "CONTACT", PINK); btn("email", "EMAIL", PINK); btn("github", "GITHUB", "#C4B5FD")
+
+# ======================= LIGHT MODE ASSETS =======================
+LBG, LCARD, LIND, LIND3, LINK, LSUB, LAMB, LSKY, LPNK, LGRN = "#F8FAFC", "#FFFFFF", "#C7D2FE", "#6366F1", "#1E1B4B", "#475569", "#D97706", "#0284C7", "#DB2777", "#059669"
+
+# --- HERO LIGHT ---
+hl_defs = "".join(f'<filter id="lb{b}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="{b}"/></filter>' for b in (6, 8, 14))
+hl_defs += (f'<linearGradient id="lfade" x1="0" x2="1"><stop offset="0" stop-color="{LBG}" stop-opacity="0"/><stop offset=".10" stop-color="{LBG}"/><stop offset="1" stop-color="{LBG}"/></linearGradient>'
+            '<linearGradient id="lttl" x1="0" x2="1"><stop offset="0" stop-color="#4F46E5"/><stop offset="1" stop-color="#9333EA"/></linearGradient>')
+bl = f'<image width="{W}" height="{H}" href="{img64(os.path.join(HERE, "src", "hero_light_base.jpg"), "image/jpeg")}"/>'
+bl += f'<rect x="1140" y="0" width="{W-1140}" height="{H}" fill="url(#lfade)"/>'
+# sun glow + RGB PC tower glow
+bl += f'<ellipse class="pulse" cx="668" cy="78" rx="46" ry="46" fill="#FEF08A" filter="url(#lb14)" style="mix-blend-mode:screen"/>'
+bl += f'<ellipse class="flick" cx="1085" cy="345" rx="22" ry="38" fill="#F472B6" filter="url(#lb8)" style="mix-blend-mode:screen"/>'
+bl += f'<ellipse class="flick" cx="1085" cy="372" rx="16" ry="16" fill="#22D3EE" filter="url(#lb6)" style="animation-delay:1.1s;mix-blend-mode:screen"/>'
+# scrolling code on both monitors
+lcss = ""
+for (x, y, w, h, bgc, seed, sp) in [(98, 160, 82, 96, "#2A375A", 11, 6), (822, 170, 92, 88, "#253356", 12, 7)]:
+    body, c = code_screen(x, y, w, h, bgc, seed, sp); bl += body; lcss += c
+# ticking 00:00 digital clock
+bl += '<rect x="853" y="285" width="46" height="22" fill="#0C2431"/>'
+for k, dx in enumerate([856, 865, 881, 890]):
+    for sname, (rx_, ry_, rw_, rh_) in seg_rects(dx, 289).items():
+        def digit_at_l(m):
+            m %= 1440; hh, mm = divmod(m, 60); return f"{hh:02d}{mm:02d}"[k]
+        times, vals, prev = [], [], None
+        for m in range(1440):
+            v = 1 if sname in SEG[digit_at_l(m)] else 0
+            if v != prev: times.append(m / 1440); vals.append(v); prev = v
+        if times[0] != 0: times.insert(0, 0); vals.insert(0, vals[0])
+        bl += (f'<rect x="{rx_}" y="{ry_}" width="{rw_}" height="{rh_}" fill="#67E8F9" opacity="{vals[0]}">'
+               f'<animate attributeName="opacity" dur="86400s" repeatCount="indefinite" calcMode="discrete" keyTimes="{";".join(f"{t:.6f}" for t in times)}" values="{";".join(map(str, vals))}"/></rect>')
+bl += '<g class="bl"><rect x="876" y="292" width="2" height="2" fill="#67E8F9"/><rect x="876" y="299" width="2" height="2" fill="#67E8F9"/></g>'
+# steaming coffee
+for dx, d in [(0, 0), (6, 1.2), (-5, 2.4)]:
+    bl += f'<g class="steam" style="animation-delay:{d}s"><rect x="{289+dx}" y="372" width="5" height="5" fill="#FFFFFF"/><rect x="{293+dx}" y="368" width="4" height="4" fill="#E2E8F0"/></g>'
+# subtle daylight sparkles on right panel
+random.seed(19)
+for _ in range(22):
+    x, y = random.randrange(1220, 1780, 4), random.randrange(18, 428, 4)
+    bl += f'<rect class="tw" x="{x}" y="{y}" width="{random.choice([3,4])}" height="{random.choice([3,4])}" fill="{random.choice([LIND3, LAMB, LPNK, LSKY])}" style="animation-delay:{random.random()*3:.2f}s"/>'
+# typed text on right panel (same layout as dark)
+T = 14
+bl += typed(cx(330), 150, "Hi there!", 0.3, 0.14, T, 66, "url(#lttl)", 330, 800)
+bl += f'<g class="wave"><text x="{cx(330)+352}" y="150" font-size="58">👋</text></g>'
+bl += typed(cx(372), 222, "I\'m a Developer", 2.4, 0.12, T, 46, LINK, 372, 700)
+bl += typed(cx(430), 282, "Code · Build · Explore · Repeat", 4.9, 0.08, T, 24, LSUB, 430, 500)
+bl += f'<rect class="bl" x="{cx(430)+436}" y="262" width="12" height="24" fill="{LAMB}"/>'
+bl += f'<text x="1490" y="340" text-anchor="middle" font-size="15" font-family="{MONO}" fill="{LIND3}" class="pulse">&gt; lofi.play() ♪</text>'
+write("hero_light.svg", svg(W, H, bl, hl_defs, lcss))
+
+# --- SECTION TITLES LIGHT ---
+def title_light(name, text, color=LSKY, w=880):
+    tw = len(text) * 17
+    s = f'<rect width="{w}" height="80" fill="{LBG}"/><g transform="translate(0,22)">'
+    s += f'<rect x="16" y="12" width="8" height="28" fill="{color}"/><rect x="24" y="12" width="4" height="28" fill="{LIND}"/>'
+    s += typed(42, 36, text, 0.2, 0.1, 8, 26, LINK, tw, 800, MONO)
+    s += f'<rect class="bl" x="{42+tw+6}" y="14" width="12" height="24" fill="{LAMB}"/>'
+    s += f'<rect x="{42+tw+30}" y="25" width="{w-(42+tw+30)-24}" height="2" fill="{LIND}" opacity=".9"/>'
+    s += f'<rect x="{w-24}" y="12" width="8" height="8" fill="{LAMB}"/><rect x="{w-32}" y="12" width="4" height="4" fill="{LPNK}"/></g>'
+    write(f"title_{name}_light.svg", svg(w, 80, s))
+title_light("about", "./about-me", LSKY); title_light("stack", "tech-stack --list", LIND3)
+title_light("stats", "git log --stats", LPNK); title_light("contact", "ping --me", LAMB)
+
+# --- ABOUT + INFO LIGHT ---
+sa = f'<rect width="880" height="300" fill="{LCARD}"/><rect x="2" y="2" width="876" height="296" fill="none" stroke="{LIND3}" stroke-width="4"/>'
+sa += f'<rect x="6" y="6" width="868" height="34" fill="#EEF2FF"/>'
+for i, c in enumerate(["#F87171", "#FBBF24", "#4ADE80"]):
+    sa += f'<rect x="{20+i*24}" y="16" width="12" height="12" fill="{c}"/>'
+sa += f'<text x="440" y="29" text-anchor="middle" font-size="14" font-family="{MONO}" font-weight="700" fill="{LINK}">tien@dev: ~/about-me</text>'
+for i, (t, c, st) in enumerate([("tien@dev:~$ ./about-me", LGRN, .2), ("&gt; Passionate Developer", LINK, 2.0), ("&gt; Love Clean Code &amp; Great UX", LINK, 3.6),
+                                ("&gt; Always Learning", LINK, 5.6), ("&gt; Dream Big", LINK, 6.9)]):
+    n = len(t.replace("&amp;", "&").replace("&gt;", ">"))
+    sa += typed(30, 88 + i * 38, t, st, .07, 12, 20, c, n * 12, 700, MONO)
+sa += f'<rect class="bl" x="30" y="{88+5*38-18}" width="12" height="22" fill="{LAMB}"/>'
+body_lc, c_lc = code_screen(600, 60, 250, 210, "#1E293B", 19, 9)
+sa += body_lc + f'<rect x="600" y="60" width="250" height="210" fill="none" stroke="{LIND3}" stroke-width="3"/>'
+sa += f'<text x="725" y="256" text-anchor="middle" font-size="11" font-family="{MONO}" fill="{GOLD}" class="pulse">Keep coding… ✨</text>'
+
+si = f'<rect width="540" height="300" fill="{LCARD}"/><rect x="2" y="2" width="536" height="296" fill="none" stroke="{LIND3}" stroke-width="4"/>'
+si += f'<rect x="6" y="6" width="528" height="34" fill="#EEF2FF"/><text x="20" y="29" font-size="14" font-family="{MONO}" font-weight="700" fill="{LINK}">profile.yml</text>'
+for i, (k, v, c) in enumerate([("location", "Vietnam (UTC+7)", LSKY), ("role", "Full-Stack Developer", LIND3), ("focus", "Web apps &amp; Cloud edge", LPNK),
+                               ("fuel", "Lofi beats + coffee", LAMB), ("learning", "System design", LGRN), ("ask_me", "React · Node · TS", LSKY)]):
+    y = 82 + i * 34
+    si += f'<rect x="22" y="{y-12}" width="8" height="8" fill="{c}"/><text x="42" y="{y}" font-size="16" font-family="{MONO}" font-weight="700" fill="{LSUB}">{k}:</text>'
+    si += f'<text x="160" y="{y}" font-size="16" font-family="{MONO}" font-weight="700" fill="{LINK}">{v}</text>'
+si += f'<rect class="bl" x="22" y="{82+6*34-10}" width="10" height="16" fill="{LAMB}"/>'
+write("about_all_light.svg", svg(1440, 300, f'<rect width="1440" height="300" fill="{LBG}"/><g>{sa}</g><g transform="translate(900,0)">{si}</g>', "", c_lc))
+
+# --- TECH STACK LIGHT ---
+sl = f'<rect width="880" height="330" fill="{LBG}"/><rect x="2" y="2" width="876" height="326" fill="none" stroke="{LIND}" stroke-width="3"/>'
+LCOLS = [("FRONTEND", LSKY, COLS[0][2]), ("BACKEND", LPNK, COLS[1][2]), ("DEVOPS &amp; TOOLS", LGRN, COLS[2][2])]
+n = 0
+for ci_, (name, col, items) in enumerate(LCOLS):
+    x0 = 24 + ci_ * 284
+    sl += f'<rect x="{x0}" y="22" width="260" height="36" fill="#EEF2FF"/><rect x="{x0}" y="22" width="8" height="36" fill="{col}"/>'
+    sl += f'<text x="{x0+22}" y="46" font-size="16" font-weight="800" font-family="{MONO}" fill="{LINK}">{name}</text>'
+    for k, (icon_key, cap, _c) in enumerate(items):
+        tx, ty = x0 + 8 + (k % 3) * 84, 78 + (k // 3) * 110
+        href = img64(os.path.join(HERE, "icons_light", f"{icon_key}.svg"), "image/svg+xml")
+        sl += f'<g class="drift" style="animation-delay:{n*.4}s"><image x="{tx+4}" y="{ty+4}" width="64" height="64" href="{href}"/></g>'
+        sl += f'<text x="{tx+36}" y="{ty+88}" text-anchor="middle" font-size="12" font-weight="700" font-family="{MONO}" fill="{LINK}">{cap}</text>'
+        n += 1
+    if ci_ < 2: sl += f'<rect x="{x0+272}" y="30" width="2" height="270" fill="{LIND}" opacity=".9"/>'
+write("stack_light.svg", svg(880, 330, sl))
+
+# --- BUTTONS LIGHT ---
+def btn_light(name, text, color):
+    w = 26 + len(text) * 10 + 14
+    s = (f'<rect width="{w}" height="28" fill="#EEF2FF"/><rect width="6" height="28" fill="{color}"/>'
+         f'<rect x="0.5" y="0.5" width="{w-1}" height="27" fill="none" stroke="{LIND}"/>'
+         f'<text x="18" y="19" font-size="12" font-weight="800" font-family="{MONO}" letter-spacing="1.5" fill="{LINK}">{text}</text>')
+    write(f"btn_{name}_light.svg", svg(w, 28, s))
+btn_light("portfolio", "PORTFOLIO", LSKY); btn_light("email", "EMAIL", LPNK); btn_light("github", "GITHUB", LIND3)
+
+# --- FOOTER LIGHT ---
+random.seed(21)
+fl = f'<rect width="880" height="120" fill="#E0F2FE"/>'
+# pixel clouds
+for cx_, cy_ in [(110, 26), (340, 20), (620, 28), (790, 22)]:
+    fl += f'<g class="drift" style="animation-delay:{(cx_%5)*.8}s"><rect x="{cx_}" y="{cy_}" width="44" height="10" fill="#FFFFFF"/><rect x="{cx_+8}" y="{cy_-6}" width="26" height="6" fill="#FFFFFF"/></g>'
+for col, hmax in [("#C7D2FE", 66), ("#A5B4FC", 44)]:
+    x = -random.randrange(0, 30)
+    while x < 880:
+        bw = random.choice([28, 36, 44, 56]); bh = random.randrange(16, hmax, 4)
+        fl += f'<rect x="{x}" y="{120-bh}" width="{bw}" height="{bh}" fill="{col}"/>'
+        for wy in range(120 - bh + 6, 116, 10):
+            for wx in range(x + 5, x + bw - 6, 9):
+                if random.random() < .35:
+                    fl += f'<rect x="{wx}" y="{wy}" width="4" height="5" fill="#F8FAFC"/>'
+        x += bw + random.choice([0, 4])
+fl += f'<text x="440" y="42" text-anchor="middle" font-size="16" font-family="{MONO}" font-weight="700" fill="{LINK}">Thanks for visiting · Keep coding…</text>'
+write("footer_light.svg", svg(880, 120, fl))
 print("done")
