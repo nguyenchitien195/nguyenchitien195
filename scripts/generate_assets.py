@@ -440,25 +440,23 @@ def build_iso_stack():
 
 build_iso_stack()
 
-# ======================= RPG INVENTORY TECH STACK (EXACT PIXEL FRAMES + TRANSPARENT GUTTERS) =======================
+# ======================= RPG INVENTORY TECH STACK (TIGHT, BIGGER ICONS & TEXT, CLEAN RIBBONS) =======================
 def build_rpg_stack():
-    RW, RH = 980, 349
+    RW, RH = 957, 349
     frames_href = img64(os.path.join(HERE, "src", "rpg_frames.png"), "image/png")
     rcss = """
     @keyframes ledRun{to{stroke-dashoffset:-1280}}
     .ledrun{animation:ledRun 5s linear infinite}
-    @keyframes iconBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-    .ibob{animation:iconBob 3s ease-in-out infinite}
-    @keyframes slotGlow{0%,100%{opacity:.5}50%{opacity:1}}
+    @keyframes slotGlow{0%,100%{opacity:.55}50%{opacity:1}}
     .sglow{animation:slotGlow 3.2s ease-in-out infinite}
     """
     rdefs = (
-        '<filter id="rglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/>'
+        '<filter id="rglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.8" result="b"/>'
         '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-        '<mask id="ledMask"><rect width="980" height="349" fill="#fff"/>'
-        '<rect x="74" y="0" width="171" height="36" fill="#000"/>'
-        '<rect x="404" y="0" width="171" height="36" fill="#000"/>'
-        '<rect x="703" y="0" width="233" height="36" fill="#000"/></mask>'
+        '<mask id="ledMask"><rect width="957" height="349" fill="#fff"/>'
+        '<rect x="85" y="0" width="145" height="30" fill="#000"/>'
+        '<rect x="406" y="0" width="145" height="30" fill="#000"/>'
+        '<rect x="698" y="0" width="205" height="30" fill="#000"/></mask>'
     )
 
     SKILL_LIGHT = {"react", "ts", "nextjs", "tailwind", "vite", "figma", "nodejs", "nestjs", "postgres", "cloudflare", "docker", "git", "linux", "vscode", "postman"}
@@ -468,7 +466,7 @@ def build_rpg_stack():
         if key in SKILL_LIGHT:
             return img64(os.path.join(HERE, "icons_light", f"{key}.svg"), "image/svg+xml")
         if key == "python":
-            raw = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M15.8 3C11.2 3 11.5 5 11.5 5v3.2h5v1H9.2S5 8.7 5 14.3s3.6 5.4 3.6 5.4h2.2v-2.8s-.1-3.6 3.5-3.6h6.1s3.4.1 3.4-3.3V6.3S24.3 3 15.8 3zm-3.2 2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z" fill="#3776AB"/><path d="M16.2 29c4.6 0 4.3-2 4.3-2v-3.2h-5v-1h7.3s4.2.5 4.2-5.1-3.6-5.4-3.6-5.4h-2.2v2.8s.1 3.6-3.5 3.6h-6.1s-3.4-.1-3.4 3.3v3.7S7.7 29 16.2 29zm3.2-2a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2z" fill="#FFD43B"/></svg>'
+            raw = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M15.8 3C11.2 3 11.5 5 11.5 5v3.2h5v1H9.2S5 8.7 5 14.3s3.6 5.4 3.6 5.4h2.2v-2.8s-.1-3.6 3.5-3.6h6.1s3.4.1 3.4-3.3V6.3S24.3 3 15.8 3zm-3.2 2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z" fill="#3776AB"/><path d="M16.2 29c4.6 0 4.3-2 4.3-2v-3.2h-5v-1h7.3s4.2.5 4.2-5.1-3.6-5.4-3.6-5.4h-2.2v2.8s.1 3.6-3.5 3.6h-6.1s-3.4-.1-3.4 3.3v3.7S7.7 29 16.2 29zm3.2-2a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0-2.2z" fill="#FFD43B"/></svg>'
         elif key == "tanstack":
             raw = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#FEF3C7"/><circle cx="16" cy="12" r="7" fill="#F59E0B"/><path d="M4 25 Q16 17 28 25 L28 29 L4 29 Z" fill="#10B981"/><path d="M16 21 L16 11 M16 11 L9 14 M16 11 L23 14 M16 11 L12 8 M16 11 L20 8" stroke="#065F46" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'
         elif key == "zustand":
@@ -482,30 +480,29 @@ def build_rpg_stack():
         return "data:image/svg+xml;base64," + base64.b64encode(raw.encode()).decode()
 
     GROUPS = [
-        (4, "#38BDF8", "#7DD3FC", "#0C2136", [
+        (2, "#38BDF8", "#7DD3FC", "#0C2136", [
             ("react", "React"), ("ts", "TypeScript"), ("nextjs", "Next.js"), ("antdesign", "Ant Design"),
             ("tailwind", "Tailwind"), ("vite", "Vite"), ("figma", "Figma"), ("tanstack", "TanStack"),
-            ("shadcnui", "Shadcn UI"), ("threejs", "Three.js"), ("zustand", "Zustand"), ("pnpm", "pnpm"),
+            ("threejs", "Three.js"), ("zustand", "Zustand"), ("pnpm", "pnpm"),
             ("playwright", "Playwright"),
         ]),
-        (334, "#C084FC", "#F0ABFC", "#1F1238", [
+        (323, "#C084FC", "#F0ABFC", "#1F1238", [
             ("nodejs", "Node.js"), ("nestjs", "NestJS"), ("postgres", "Postgres"), ("python", "Python"),
             ("strapi", "Strapi"), ("socketio", "Socket.IO"), ("redis", "Redis"), ("mongodb", "MongoDB"),
             ("elasticsearch", "Elasticsearch"),
         ]),
-        (664, "#34D399", "#6EE7B7", "#0D282C", [
+        (644, "#34D399", "#6EE7B7", "#0D282C", [
             ("docker", "Docker"), ("git", "Git"), ("linux", "Linux"), ("vscode", "VS Code"),
             ("postman", "Postman"), ("nginx", "Nginx"), ("cloudflare", "Cloudflare"), ("traefik", "Traefik"),
             ("codex", "Codex"), ("antigravity", "Antigravity"),
         ]),
     ]
 
-    # Exact pixel-art RPG frames + ribbons with 100% transparent gutters
     body = f'<image width="{RW}" height="{RH}" href="{frames_href}" style="image-rendering:pixelated"/>'
 
     idx = 0
     for gi, (gx, col, hi_col, slot_bg, items) in enumerate(GROUPS):
-        # 1. Animated running neon LED chasing around each RPG frame perimeter (masked behind ribbon)
+        # 1. Animated running neon LED chasing around each RPG frame perimeter (tightly masked behind ribbon)
         body += (
             f'<g mask="url(#ledMask)"><rect class="ledrun" x="{gx}" y="20" width="311" height="325" fill="none" '
             f'stroke="{hi_col}" stroke-width="3" stroke-dasharray="120 1160" stroke-linecap="square" '
@@ -514,23 +511,21 @@ def build_rpg_stack():
             f'stroke="#FFFFFF" stroke-width="1.3" stroke-dasharray="45 1235" stroke-linecap="square" '
             f'style="animation-delay:{-gi*1.6:.1f}s"/></g>'
         )
-        # 2. 4-column stepped pixel-art icon slots inside each frame
+        # 2. Bigger, tighter 4-column pixel slots (64x56), bigger icons (42x42), bigger bold labels (10.8px), NO icon bobbing
         for k, (ikey, ilab) in enumerate(items):
             col_i, row_i = k % 4, k // 4
-            sx = gx + 17 + col_i * 72
-            sy = 46 + row_i * 73
+            sx = gx + 16 + col_i * 71
+            sy = 56 + row_i * 94
             href = rpg_icon(ikey)
             delay = (idx * 0.19) % 3.0
-            slot_path = (f"M {sx+3},{sy} L {sx+55},{sy} L {sx+55},{sy+3} L {sx+58},{sy+3} "
-                         f"L {sx+58},{sy+51} L {sx+55},{sy+51} L {sx+55},{sy+54} L {sx+3},{sy+54} "
-                         f"L {sx+3},{sy+51} L {sx},{sy+51} L {sx},{sy+3} L {sx+3},{sy+3} Z")
+            slot_path = (f"M {sx+3},{sy} L {sx+61},{sy} L {sx+61},{sy+3} L {sx+64},{sy+3} "
+                         f"L {sx+64},{sy+53} L {sx+61},{sy+53} L {sx+61},{sy+56} L {sx+3},{sy+56} "
+                         f"L {sx+3},{sy+53} L {sx},{sy+53} L {sx},{sy+3} L {sx+3},{sy+3} Z")
             body += (
-                f'<path d="{slot_path}" fill="{slot_bg}" stroke="#090D1C" stroke-width="2.5" shape-rendering="crispEdges"/>'
-                f'<path class="sglow" d="{slot_path}" fill="none" stroke="{col}" stroke-width="1.8" shape-rendering="crispEdges" style="animation-delay:{delay:.2f}s"/>'
-                f'<g class="ibob" style="animation-delay:{delay:.2f}s">'
-                f'<image x="{sx+12}" y="{sy+10}" width="34" height="34" href="{href}"/>'
-                f'</g>'
-                f'<text x="{sx+29}" y="{sy+66}" text-anchor="middle" font-size="9.2" font-weight="700" font-family="{SANS}" fill="#F1F5F9">{ilab}</text>'
+                f'<path d="{slot_path}" fill="{slot_bg}" stroke="#090D1C" stroke-width="4" shape-rendering="crispEdges"/>'
+                f'<path class="sglow" d="{slot_path}" fill="none" stroke="{col}" stroke-width="2.8" shape-rendering="crispEdges" style="animation-delay:{delay:.2f}s"/>'
+                f'<image x="{sx+8}" y="{sy+4}" width="48" height="48" href="{href}"/>'
+                f'<text x="{sx+32}" y="{sy+73}" text-anchor="middle" font-size="12" font-weight="800" font-family="{SANS}" fill="#FFFFFF">{ilab}</text>'
             )
             idx += 1
 
