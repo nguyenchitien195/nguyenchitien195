@@ -1,5 +1,5 @@
 """Lofi Night Indigo Pixel README assets -> ../assets  (run: python3 scripts/generate_assets.py)"""
-import base64, os, random
+import base64, os, random, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "assets")
@@ -89,20 +89,31 @@ css = ""
 # --- light atmosphere
 b += glow(1000, 112, 110, 7, "#A855F7", delay=0)          # purple shelf LED
 b += glow(75, 126, 85, 6, "#38BDF8", delay=1.2)           # cyan shelf LED
-b += glow(985, 212, 62, 62, "#38BDF8", delay=.5, blur=14) # </> monitor
-b += glow(635, 345, 95, 55, "#BAE6FD", delay=0, blur=14)  # laptop light on face
 b += glow(735, 78, 38, 38, "#FEF3C7", delay=2, blur=14)   # moon halo
-b += glow(140, 205, 70, 50, "#60A5FA", delay=2.2, blur=14)# left monitor
-b += glow(855, 215, 60, 50, "#34D399", delay=1.4, blur=14)# center monitor
 b += glow(1085, 345, 24, 40, "#F472B6", cls="flick", blur=8)  # RGB PC tower
 b += glow(1085, 372, 18, 18, "#22D3EE", cls="flick", delay=1.1, blur=6)
 # --- code running on screens
 for (x, y, w, h, bgc, seed, sp) in [(98, 160, 82, 96, "#2A375A", 1, 6), (822, 170, 92, 88, "#253356", 2, 7)]:
     body, c = code_screen(x, y, w, h, bgc, seed, sp); b += body; css += c
-# </> symbol glitch/flicker
-b += f'<g class="flick" style="mix-blend-mode:screen" opacity=".7"><rect x="965" y="195" width="44" height="3" fill="#7DD3FC"/><rect x="975" y="228" width="30" height="2" fill="#BAE6FD"/></g>'
-# clock colon blink
-b += f'<g class="bl"><rect x="873" y="292" width="4" height="4" fill="#0E2A3A"/><rect x="873" y="301" width="4" height="4" fill="#0E2A3A"/></g>'
+# digital clock (7-seg), ticks every minute from generation time (Vietnam, UTC+7)
+SEG = {"0":"abcdef","1":"bc","2":"abdeg","3":"abcdg","4":"bcfg","5":"acdfg","6":"acdefg","7":"abc","8":"abcdefg","9":"abcfg"}
+def seg_rects(x, y):  # 7px wide, 14px tall digit
+    return {"a":(x+1,y,5,2),"b":(x+5,y+1,2,6),"c":(x+5,y+7,2,6),"d":(x+1,y+12,5,2),"e":(x,y+7,2,6),"f":(x,y+1,2,6),"g":(x+1,y+6,5,2)}
+now = datetime.datetime.utcnow() + datetime.timedelta(hours=7)
+start_min = now.hour * 60 + now.minute
+b += '<rect x="853" y="285" width="46" height="22" fill="#0C2431"/>'
+for k, dx in enumerate([856, 865, 881, 890]):
+    for sname, (rx_, ry_, rw_, rh_) in seg_rects(dx, 289).items():
+        def digit_at(m):
+            m %= 1440; hh, mm = divmod(m, 60); return f"{hh:02d}{mm:02d}"[k]
+        times, vals, prev = [], [], None
+        for m in range(1440):
+            v = 1 if sname in SEG[digit_at(start_min + m)] else 0
+            if v != prev: times.append(m / 1440); vals.append(v); prev = v
+        if times[0] != 0: times.insert(0, 0); vals.insert(0, vals[0])
+        b += (f'<rect x="{rx_}" y="{ry_}" width="{rw_}" height="{rh_}" fill="#67E8F9" opacity="{vals[0]}">'
+              f'<animate attributeName="opacity" dur="86400s" repeatCount="indefinite" calcMode="discrete" keyTimes="{";".join(f"{t:.6f}" for t in times)}" values="{";".join(map(str, vals))}"/></rect>')
+b += '<g class="bl"><rect x="876" y="292" width="2" height="2" fill="#67E8F9"/><rect x="876" y="299" width="2" height="2" fill="#67E8F9"/></g>'
 # --- steaming coffee
 for i, (dx, d) in enumerate([(0, 0), (6, 1.2), (-5, 2.4)]):
     b += f'<g class="steam" style="animation-delay:{d}s"><rect x="{289+dx}" y="372" width="5" height="5" fill="#E2E8F0"/><rect x="{293+dx}" y="368" width="4" height="4" fill="#CBD5E1"/></g>'
@@ -110,9 +121,6 @@ for i, (dx, d) in enumerate([(0, 0), (6, 1.2), (-5, 2.4)]):
 for (sx, sy) in [(288, 64), (564, 57), (380, 30), (700, 40), (330, 150), (610, 120)]:
     b += f'<g class="tw" style="animation-delay:{(sx%7)/3:.1f}s"><rect x="{sx-1}" y="{sy-5}" width="3" height="11" fill="#fff"/><rect x="{sx-5}" y="{sy-1}" width="11" height="3" fill="#fff"/></g>'
 random.seed(3)
-for i in range(20):
-    x, y = random.randrange(20, 1150, 4), random.randrange(160, 430, 4)
-    b += f'<rect class="dust" x="{x}" y="{y}" width="3" height="3" fill="{random.choice(["#FDE68A", "#C4B5FD", "#93C5FD"])}" style="animation-delay:{random.random()*9:.1f}s"/>'
 for i in range(26):
     x, y = random.randrange(1200, 1780, 4), random.randrange(14, 430, 4)
     b += f'<rect class="tw" x="{x}" y="{y}" width="{random.choice([2,3,4])}" height="{random.choice([2,3,4])}" fill="{random.choice(["#fff", SKY, "#C4B5FD", GOLD])}" style="animation-delay:{random.random()*3:.1f}s"/>'
@@ -130,7 +138,7 @@ write("hero.svg", svg(W, H, b, hero_defs, css))
 # ======================= SECTION TITLES =======================
 def title(name, text, color=SKY, w=880):
     tw = len(text) * 17
-    s = f'<rect x="0" y="12" width="8" height="28" fill="{color}"/><rect x="8" y="12" width="4" height="28" fill="{IND3}"/>'
+    s = f'<rect width="{w}" height="52" fill="{BG}"/><rect x="0" y="12" width="8" height="28" fill="{color}"/><rect x="8" y="12" width="4" height="28" fill="{IND3}"/>'
     s += typed(26, 36, text, 0.2, 0.1, 8, 26, color, tw, 800, MONO)
     s += f'<rect class="bl" x="{26+tw+6}" y="14" width="12" height="24" fill="{GOLD}"/>'
     s += f'<rect x="{26+tw+30}" y="25" width="{w-(26+tw+30)-8}" height="2" fill="{IND3}" opacity=".6"/>'
@@ -138,6 +146,7 @@ def title(name, text, color=SKY, w=880):
         s += f'<rect class="tw" x="{w-24+i*0}" y="{8+i*7}" width="4" height="4" fill="{GOLD if i%2 else PINK}" style="animation-delay:{i*.4}s"/>' if False else ""
     s += f'<rect x="{w-8}" y="12" width="8" height="8" fill="{GOLD}"/><rect x="{w-16}" y="12" width="4" height="4" fill="{PINK}"/>'
     write(f"title_{name}.svg", svg(w, 52, s))
+
 title("about", "./about-me"); title("stack", "tech-stack --list"); title("stats", "git log --stats", PINK)
 title("projects", "ls ~/projects", GREEN); title("contact", "ping --me", GOLD)
 
@@ -181,4 +190,26 @@ for layer, col, hmax in [(0, "#1A1C4B", 70), (1, "#12163A", 46)]:
         x += bw + random.choice([0, 4])
 s += f'<text x="{W3/2}" y="40" text-anchor="middle" font-size="16" font-family="{MONO}" font-weight="700" fill="#E0E7FF">Thanks for visiting · Keep coding…</text>'
 write("footer.svg", svg(W3, H3, s))
+
+# ======================= TECH GROUP HEADERS =======================
+def group(name, text, color):
+    w = 290
+    s = f'<rect width="{w}" height="44" fill="{BG}"/><rect x="0" y="0" width="{w}" height="44" fill="none" stroke="{IND}" stroke-width="3"/>'
+    s += f'<rect x="3" y="3" width="8" height="38" fill="{color}"/>'
+    s += typed(26, 29, text, 0.2, 0.08, 7, 18, color, len(text) * 11, 800, MONO)
+    s += f'<rect class="bl" x="{26+len(text)*11+6}" y="12" width="9" height="20" fill="{GOLD}"/>'
+    write(f"group_{name}.svg", svg(w, 44, s))
+group("frontend", "FRONTEND", SKY); group("backend", "BACKEND", PINK); group("tools", "DEVOPS &amp; TOOLS", GREEN)
+
+# ======================= INFO CARD =======================
+W4, H4 = 540, 300
+s = f'<rect width="{W4}" height="{H4}" fill="{BG}"/><rect x="2" y="2" width="{W4-4}" height="{H4-4}" fill="none" stroke="{IND3}" stroke-width="4"/>'
+s += f'<rect x="6" y="6" width="{W4-12}" height="34" fill="{IND}"/><text x="20" y="29" font-size="14" font-family="{MONO}" font-weight="700" fill="{SKY}">profile.yml</text>'
+for i, (k, v, c) in enumerate([("location", "Vietnam (UTC+7)", SKY), ("role", "Full-Stack Developer", "#C4B5FD"), ("focus", "Web apps &amp; Cloud edge", PINK),
+                               ("fuel", "Lofi beats + coffee", GOLD), ("learning", "System design", GREEN), ("ask_me", "React · Node · TS", SKY)]):
+    y = 82 + i * 34
+    s += f'<rect x="22" y="{y-12}" width="8" height="8" fill="{c}"/><text x="42" y="{y}" font-size="16" font-family="{MONO}" font-weight="700" fill="#94A3B8">{k}:</text>'
+    s += f'<text x="160" y="{y}" font-size="16" font-family="{MONO}" font-weight="700" fill="#E0E7FF">{v}</text>'
+s += f'<rect class="bl" x="22" y="{82+6*34-10}" width="10" height="16" fill="{GOLD}"/>'
+write("info.svg", svg(W4, H4, s))
 print("done")
