@@ -369,4 +369,113 @@ for col, hmax in [("#C7D2FE", 66), ("#A5B4FC", 44)]:
         x += bw + random.choice([0, 4])
 fl += f'<text x="440" y="42" text-anchor="middle" font-size="16" font-family="{MONO}" font-weight="700" fill="{LINK}">Thanks for visiting · Keep coding…</text>'
 write("footer_light.svg", svg(880, 120, fl))
+
+# ======================= ISOMETRIC TECH STACK (TRANSPARENT EXTERIOR) =======================
+def build_iso_stack():
+    IW, IH = 1600, 622
+    bg_href = img64(os.path.join(HERE, "src", "stack_iso_cutout.png"), "image/png")
+    icss = """
+    @keyframes floatCard{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    .fcard{animation:floatCard 3.2s ease-in-out infinite}
+    @keyframes ledBlink{0%,100%{opacity:.2}50%{opacity:1}}
+    .led{animation:ledBlink 1.6s steps(1) infinite}
+    @keyframes holo{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.85;transform:scale(1.06)}}
+    .holo{transform-box:fill-box;transform-origin:center;animation:holo 2.8s ease-in-out infinite}
+    """
+    idefs = (
+        '<filter id="fsh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="2.5" flood-color="#0B1021" flood-opacity="0.5"/></filter>'
+        '<filter id="ib8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>'
+        '<filter id="ib4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>'
+    )
+    # Transparent exterior: no background rect so it adapts natively to GitHub Dark & Light Mode
+    body = f'<image width="{IW}" height="{IH}" href="{bg_href}" style="image-rendering:pixelated"/>'
+
+    # --- Animated data packets along overhead conduits & bottom cable bridges (y shifted -62) ---
+    paths = [
+        ("p1", "M285,43 L540,156 L572,142 L795,40 L1052,156 L1085,142 L1312,40", "#38BDF8", "5.5s", "0s"),
+        ("p2", "M285,43 L540,156 L572,142 L795,40 L1052,156 L1085,142 L1312,40", "#FBBF24", "5.5s", "2.7s"),
+        ("p3", "M465,518 L500,534 L585,534 L622,518", "#4ADE80", "2.6s", "0.4s"),
+        ("p4", "M972,518 L1008,534 L1095,534 L1132,518", "#F472B6", "2.6s", "1.2s"),
+    ]
+    for pid, d, col, dur, beg in paths:
+        idefs += f'<path id="{pid}" d="{d}"/>'
+        body += (f'<circle r="4.5" fill="{col}" filter="url(#ib4)">'
+                 f'<animateMotion dur="{dur}" begin="{beg}" repeatCount="indefinite"><mpath href="#{pid}"/></animateMotion></circle>')
+
+    # --- Blinking server rack LEDs (y shifted -62) ---
+    leds = [
+        (595, 228, "#4ADE80", 0.0), (595, 242, "#38BDF8", 0.5), (632, 212, "#FBBF24", 0.9),
+        (672, 194, "#4ADE80", 1.2), (770, 404, "#F87171", 0.3), (770, 418, "#FBBF24", 1.1),
+        (850, 362, "#4ADE80", 0.7), (866, 478, "#38BDF8", 0.2), (898, 464, "#4ADE80", 0.8),
+        (930, 448, "#FBBF24", 1.4), (1380, 358, "#4ADE80", 0.4), (1412, 342, "#38BDF8", 1.0),
+        (1536, 274, "#F87171", 0.6), (1536, 290, "#4ADE80", 1.3),
+    ]
+    for lx, ly, col, dl in leds:
+        body += f'<rect class="led" x="{lx}" y="{ly}" width="4" height="4" fill="{col}" style="animation-delay:{dl}s"/>'
+
+    # --- Hologram & DevOps wall screen ambient glow ---
+    body += '<ellipse class="holo" cx="1388" cy="480" rx="34" ry="28" fill="#38BDF8" filter="url(#ib8)" style="mix-blend-mode:screen"/>'
+    body += '<ellipse class="pulse" cx="1442" cy="153" rx="68" ry="38" fill="#38BDF8" filter="url(#ib8)" style="mix-blend-mode:screen;opacity:.25"/>'
+
+    SKILL_LIGHT = {"react", "ts", "nextjs", "tailwind", "vite", "nodejs", "nestjs", "postgres", "cloudflare", "docker", "git", "linux", "vscode", "postman"}
+    def get_icon(key):
+        if key in SKILL_LIGHT:
+            return img64(os.path.join(HERE, "icons_light", f"{key}.svg"), "image/svg+xml")
+        if key == "python":
+            raw = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M15.8 3C11.2 3 11.5 5 11.5 5v3.2h5v1H9.2S5 8.7 5 14.3s3.6 5.4 3.6 5.4h2.2v-2.8s-.1-3.6 3.5-3.6h6.1s3.4.1 3.4-3.3V6.3S24.3 3 15.8 3zm-3.2 2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z" fill="#3776AB"/><path d="M16.2 29c4.6 0 4.3-2 4.3-2v-3.2h-5v-1h7.3s4.2.5 4.2-5.1-3.6-5.4-3.6-5.4h-2.2v2.8s.1 3.6-3.5 3.6h-6.1s-3.4-.1-3.4 3.3v3.7S7.7 29 16.2 29zm3.2-2a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2z" fill="#FFD43B"/></svg>'
+        elif key == "tanstack":
+            raw = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#FEF3C7"/><circle cx="16" cy="12" r="7" fill="#F59E0B"/><path d="M4 25 Q16 17 28 25 L28 29 L4 29 Z" fill="#10B981"/><path d="M16 21 L16 11 M16 11 L9 14 M16 11 L23 14 M16 11 L12 8 M16 11 L20 8" stroke="#065F46" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'
+        elif key == "zustand":
+            raw = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="8" cy="10" r="4.2" fill="#78350F"/><circle cx="24" cy="10" r="4.2" fill="#78350F"/><circle cx="8" cy="10" r="2" fill="#D97706"/><circle cx="24" cy="10" r="2" fill="#D97706"/><circle cx="16" cy="17.5" r="10.5" fill="#92400E"/><ellipse cx="16" cy="20.5" rx="5.5" ry="4.2" fill="#FDE68A"/><circle cx="11.8" cy="15.2" r="1.7" fill="#111"/><circle cx="20.2" cy="15.2" r="1.7" fill="#111"/><ellipse cx="16" cy="19.2" rx="2.2" ry="1.6" fill="#451A03"/></svg>'
+        elif key == "antigravity":
+            raw = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="ag" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#4285F4"/><stop offset="35%" stop-color="#34A853"/><stop offset="70%" stop-color="#FBBC05"/><stop offset="100%" stop-color="#EA4335"/></linearGradient></defs><path d="M6 26 C10 12 13 6 16 6 C19 6 22 12 26 26 C23 22 19.5 19.5 16 19.5 C12.5 19.5 9 22 6 26 Z" fill="url(#ag)"/></svg>'
+        else:
+            return img64(os.path.join(HERE, "icons_iso", f"{key}.svg"), "image/svg+xml")
+        return "data:image/svg+xml;base64," + base64.b64encode(raw.encode()).decode()
+
+    # --- 30 Isometric Floating Speech-Bubble Cards: (key, label, cx, cy, skewY_deg) ---
+    # y values already shifted by -62 for the cropped 1600x622 canvas
+    CARDS = [
+        # Frontend Workshop (11)
+        ("react", "React", 92, 168, -20), ("ts", "TypeScript", 174, 126, -20), ("nextjs", "Next.js", 262, 82, -20),
+        ("antdesign", "Ant Design", 408, 136, 20), ("tailwind", "Tailwind", 500, 182, 20),
+        ("vite", "Vite", 286, 212, -16), ("tanstack", "TanStack", 282, 308, -16), ("shadcnui", "Shadcn UI", 374, 280, -16),
+        ("threejs", "Three.js", 146, 394, -18), ("zustand", "Zustand", 310, 458, 0), ("pnpm", "pnpm", 434, 382, 0),
+        # Backend Server Room (9)
+        ("nodejs", "Node.js", 632, 150, -20), ("nestjs", "NestJS", 724, 112, -20), ("postgres", "Postgres", 798, 86, 0),
+        ("python", "Python", 720, 250, 0), ("strapi", "Strapi", 802, 200, 0), ("socketio", "Socket.IO", 886, 162, -18),
+        ("redis", "Redis", 790, 324, 0), ("mongodb", "MongoDB", 872, 314, 0), ("elasticsearch", "Elasticsearch", 944, 246, -18),
+        # DevOps & Cloud Control (10)
+        ("docker", "Docker", 1124, 182, -20), ("git", "Git", 1192, 142, -20), ("linux", "Linux", 1276, 96, -20),
+        ("vscode", "VS Code", 1236, 274, 18), ("nginx", "Nginx", 1334, 224, 18), ("postman", "Postman", 1314, 334, 18),
+        ("cloudflare", "Cloudflare", 1166, 404, 18), ("traefik", "Traefik", 1262, 414, 18),
+        ("codex", "Codex", 1382, 404, 0), ("antigravity", "Antigravity", 1480, 350, -18),
+    ]
+    for idx, (key, label, cx_, cy_, skew) in enumerate(CARDS):
+        cw, ch = (72, 58) if len(label) <= 9 else (82, 58)
+        hw, hh = cw / 2, ch / 2
+        href = get_icon(key)
+        delay = (idx * 0.23) % 3.2
+        # Speech bubble path centered at (0,0) with bottom arrow pointer
+        r = 7
+        bubble = (f"M {-hw+r},{-hh} L {hw-r},{-hh} Q {hw},{-hh} {hw},{-hh+r} "
+                  f"L {hw},{hh-r} Q {hw},{hh} {hw-r},{hh} "
+                  f"L 7,{hh} L 0,{hh+9} L -7,{hh} "
+                  f"L {-hw+r},{hh} Q {-hw},{hh} {-hw},{hh-r} "
+                  f"L {-hw},{-hh+r} Q {-hw},{-hh} {-hw+r},{-hh} Z")
+        skew_attr = f' transform="skewY({skew})"' if skew else ""
+        body += (
+            f'<g transform="translate({cx_},{cy_})">'
+            f'<g class="fcard" style="animation-delay:{delay:.2f}s" filter="url(#fsh)">'
+            f'<g{skew_attr}>'
+            f'<path d="{bubble}" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.4" stroke-linejoin="round"/>'
+            f'<image x="-15" y="{-hh+6}" width="30" height="30" href="{href}"/>'
+            f'<text x="0" y="{hh-7}" text-anchor="middle" font-size="10.2" font-weight="800" font-family="{SANS}" fill="#0F172A">{label}</text>'
+            f'</g></g></g>'
+        )
+
+    out_svg = svg(IW, IH, body, idefs, icss)
+    write("stack.svg", out_svg)
+
+build_iso_stack()
 print("done")
