@@ -1,13 +1,29 @@
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/hero_light.svg"/><img src="assets/hero.svg" alt="Hi there! I'm a Developer — Code · Build · Explore · Repeat" width="100%"/></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/title_about.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/title_about_light.svg"/><img src="assets/title_about.svg" alt="./about-me" width="100%"/></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/about_all.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/about_all_light.svg"/><img src="assets/about_all.svg" alt="about me terminal and profile.yml" width="100%"/></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/title_stack.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/title_stack_light.svg"/><img src="assets/title_stack.svg" alt="tech-stack" width="100%"/></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack_grid.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stack_grid_light.svg"/><img src="assets/stack_grid.svg" alt="Tech Stack — Frontend, Backend, DevOps & Tools" width="100%"/></picture><!-- 3D Isometric Room Tech Stack (kept for later use): <img src="assets/stack.svg" alt="Tech Stack 3D Room" width="100%"/> --><picture><source media="(prefers-color-scheme: dark)" srcset="assets/title_stats.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/title_stats_light.svg"/><img src="assets/title_stats.svg" alt="git log --stats" width="100%"/></picture><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/nguyenchitien195/nguyenchitien195/output/snake.svg"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/nguyenchitien195/nguyenchitien195/output/snake_light.svg"/><img src="https://raw.githubusercontent.com/nguyenchitien195/nguyenchitien195/output/snake.svg" alt="Contribution Snake" width="100%"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/hero_light.svg"/><img src="assets/hero.svg" alt="Hi there! I'm a Developer — Code · Build · Explore · Repeat" width="100%"/></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/title_about.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/title_about_light.svg"/><img src="assets/title_about.svg" alt="./about-me" width="100%"/></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/about_term.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/about_term_light.svg"/><img src="assets/about_term.svg" alt="about me terminal" width="508"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/about_info.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/about_info_light.svg"/><img src="assets/about_info.svg" alt="profile.yml" width="312"/></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/title_stack.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/title_stack_light.svg"/><img src="assets/title_stack.svg" alt="tech-stack" width="100%"/></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack_fe.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stack_fe_light.svg"/><img src="assets/stack_fe.svg" alt="Frontend Tech Stack" width="270"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack_be.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stack_be_light.svg"/><img src="assets/stack_be.svg" alt="Backend Tech Stack" width="270"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack_do.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stack_do_light.svg"/><img src="assets/stack_do.svg" alt="DevOps & Tools Tech Stack" width="270"/></picture>
+<!-- 3D Isometric Room Tech Stack (kept for later use): <img src="assets/stack.svg" alt="Tech Stack 3D Room" width="100%"/> -->
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/title_stats.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/title_stats_light.svg"/><img src="assets/title_stats.svg" alt="git log --stats" width="100%"/></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/nguyenchitien195/nguyenchitien195/output/snake.svg"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/nguyenchitien195/nguyenchitien195/output/snake_light.svg"/><img src="https://raw.githubusercontent.com/nguyenchitien195/nguyenchitien195/output/snake.svg" alt="Contribution Snake" width="100%"/></picture>
 
 <br/>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com?user=nguyenchitien195&background=0F1432&border=312E81&stroke=312E81&ring=6366F1&fire=FBBF24&currStreakNum=FBBF24&sideNums=E0E7FF&currStreakLabel=93C5FD&sideLabels=CBD5E1&dates=94A3B8"/>
   <source media="(prefers-color-scheme: light)" srcset="https://streak-stats.demolab.com?user=nguyenchitien195&background=F8FAFC&border=C7D2FE&stroke=C7D2FE&ring=4F46E5&fire=D97706&currStreakNum=4F46E5&sideNums=1E1B4B&currStreakLabel=4F46E5&sideLabels=334155&dates=64748B"/>
-  <img src="https://streak-stats.demolab.com?user=nguyenchitien195&background=0F1432&border=312E81&stroke=312E81&ring=6366F1&fire=FBBF24&currStreakNum=FBBF24&sideNums=E0E7FF&currStreakLabel=93C5FD&sideLabels=CBD5E1&dates=94A3B8" alt="GitHub Streak" width="70%"/>
+  <img src="https://streak-stats.demolab.com?user=nguyenchitien195&background=0F1432&border=312E81&stroke=312E81&ring=6366F1&fire=FBBF24&currStreakNum=FBBF24&sideNums=E0E7FF&currStreakLabel=93C5FD&sideLabels=CBD5E1&dates=94A3B8" alt="GitHub Streak" width="560"/>
 </picture>
 
 <br/>

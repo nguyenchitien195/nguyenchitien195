@@ -165,6 +165,7 @@ s += f'<rect class="bl" x="30" y="{88+5*38-18}" width="12" height="22" fill="{GO
 body, c = code_screen(600, 60, 250, 210, "#141A3F", 9, 9)
 s += body + f'<rect x="600" y="60" width="250" height="210" fill="none" stroke="{IND}" stroke-width="3"/>'
 s += f'<text x="725" y="256" text-anchor="middle" font-size="11" font-family="{MONO}" fill="{GOLD}" class="pulse">Keep coding… ✨</text>'
+write("about_term.svg", svg(W2, H2, s, "", c))
 write("about.svg", svg(W2, H2, s, "", c))
 
 # ======================= FOOTER =======================
@@ -207,6 +208,7 @@ for i, (k, v, c) in enumerate([("location", "Vietnam (UTC+7)", SKY), ("role", "F
     s += f'<rect x="22" y="{y-12}" width="8" height="8" fill="{c}"/><text x="42" y="{y}" font-size="16" font-family="{MONO}" font-weight="700" fill="#94A3B8">{k}:</text>'
     s += f'<text x="160" y="{y}" font-size="16" font-family="{MONO}" font-weight="700" fill="#E0E7FF">{v}</text>'
 s += f'<rect class="bl" x="22" y="{82+6*34-10}" width="10" height="16" fill="{GOLD}"/>'
+write("about_info.svg", svg(W4, H4, s))
 write("info.svg", svg(W4, H4, s))
 
 # ======================= COMBINED ABOUT PANEL (no white table gutters) =======================
@@ -301,6 +303,8 @@ for i, (k, v, c) in enumerate([("location", "Vietnam (UTC+7)", LSKY), ("role", "
     si += f'<rect x="22" y="{y-12}" width="8" height="8" fill="{c}"/><text x="42" y="{y}" font-size="16" font-family="{MONO}" font-weight="700" fill="{LSUB}">{k}:</text>'
     si += f'<text x="160" y="{y}" font-size="16" font-family="{MONO}" font-weight="700" fill="{LINK}">{v}</text>'
 si += f'<rect class="bl" x="22" y="{82+6*34-10}" width="10" height="16" fill="{LAMB}"/>'
+write("about_term_light.svg", svg(880, 300, sa, "", c_lc))
+write("about_info_light.svg", svg(540, 300, si))
 write("about_all_light.svg", svg(1440, 300, f'<rect width="1440" height="300" fill="{LBG}"/><g>{sa}</g><g transform="translate(900,0)">{si}</g>', "", c_lc))
 
 # --- BUTTONS LIGHT ---
@@ -440,26 +444,16 @@ def build_iso_stack():
 
 build_iso_stack()
 
-# ======================= RPG INVENTORY TECH STACK V2 (DARK & LIGHT, BIGGER ICONS + CLEAN RIBBONS + BOTTOM ART) =======================
-def build_rpg_stack_v2(dark=True):
-    RW, RH = 957, 346
-    src_name = "rpg_dark_v2.png" if dark else "rpg_light_v2.png"
-    frames_href = img64(os.path.join(HERE, "src", src_name), "image/png")
+# ======================= RESPONSIVE RPG INVENTORY TECH STACK (3 SEPARATE PANELS FOR MOBILE + DESKTOP) =======================
+def build_rpg_panels(dark=True):
+    PW, PH = 315, 346
+    mode = "dark" if dark else "light"
     rcss = """
     @keyframes ledRun{to{stroke-dashoffset:-1280}}
     .ledrun{animation:ledRun 5s linear infinite}
     @keyframes slotGlow{0%,100%{opacity:.6}50%{opacity:1}}
     .sglow{animation:slotGlow 3.2s ease-in-out infinite}
     """
-    rdefs = (
-        '<filter id="rglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.8" result="b"/>'
-        '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-        '<mask id="ledMask"><rect width="957" height="346" fill="#fff"/>'
-        '<rect x="74" y="0" width="168" height="30" fill="#000"/>'
-        '<rect x="395" y="0" width="168" height="30" fill="#000"/>'
-        '<rect x="686" y="0" width="230" height="30" fill="#000"/></mask>'
-    )
-
     SKILL_LIGHT = {"react", "ts", "nextjs", "tailwind", "vite", "figma", "nodejs", "nestjs", "postgres", "cloudflare", "docker", "git", "linux", "vscode", "postman"}
     DARK_INVERT = {"threejs", "socketio", "codex"}
 
@@ -467,7 +461,7 @@ def build_rpg_stack_v2(dark=True):
         if key in SKILL_LIGHT:
             return img64(os.path.join(HERE, "icons_light", f"{key}.svg"), "image/svg+xml")
         if key == "python":
-            raw = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M15.8 3C11.2 3 11.5 5 11.5 5v3.2h5v1H9.2S5 8.7 5 14.3s3.6 5.4 3.6 5.4h2.2v-2.8s-.1-3.6 3.5-3.6h6.1s3.4.1 3.4-3.3V6.3S24.3 3 15.8 3zm-3.2 2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z" fill="#3776AB"/><path d="M16.2 29c4.6 0 4.3-2 4.3-2v-3.2h-5v-1h7.3s4.2.5 4.2-5.1-3.6-5.4-3.6-5.4h-2.2v2.8s.1 3.6-3.5 3.6h-6.1s-3.4-.1-3.4 3.3v3.7S7.7 29 16.2 29zm3.2-2a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2z" fill="#FFD43B"/></svg>'
+            raw = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M15.8 3C11.2 3 11.5 5 11.5 5v3.2h5v1H9.2S5 8.7 5 14.3s3.6 5.4 3.6 5.4h2.2v-2.8s-.1-3.6 3.5-3.6h6.1s3.4.1 3.4-3.3V6.3S24.3 3 15.8 3zm-3.2 2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z" fill="#3776AB"/><path d="M16.2 29c4.6 0 4.3-2 4.3-2v-3.2h-5v-1h7.3s4.2.5 4.2-5.1-3.6-5.4-3.6-5.4h-2.2v2.8s.1 3.6-3.5 3.6h-6.1s-3.4-.1-3.4 3.3v3.7S7.7 29 16.2 29zm3.2-2a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0-2.2z" fill="#FFD43B"/></svg>'
         elif key == "tanstack":
             raw = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#FEF3C7"/><circle cx="16" cy="12" r="7" fill="#F59E0B"/><path d="M4 25 Q16 17 28 25 L28 29 L4 29 Z" fill="#10B981"/><path d="M16 21 L16 11 M16 11 L9 14 M16 11 L23 14 M16 11 L12 8 M16 11 L20 8" stroke="#065F46" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'
         elif key == "zustand":
@@ -480,59 +474,62 @@ def build_rpg_stack_v2(dark=True):
                 raw = raw.replace("#111827", "#F8FAFC").replace("currentColor", "#F8FAFC").replace('fill="#000"', 'fill="#F8FAFC"')
         return "data:image/svg+xml;base64," + base64.b64encode(raw.encode()).decode()
 
-    GROUPS = [
-        (2, "#38BDF8" if dark else "#2563EB", "#7DD3FC" if dark else "#0284C7", "#0C2136" if dark else "#1E293B", [
+    PANELS = [
+        ("fe", (72, 170), "#38BDF8" if dark else "#2563EB", "#7DD3FC" if dark else "#0284C7", "#0C2136" if dark else "#1E293B", [
             ("react", "React"), ("ts", "TypeScript"), ("nextjs", "Next.js"), ("antdesign", "Ant Design"),
             ("tailwind", "Tailwind"), ("vite", "Vite"), ("figma", "Figma"), ("tanstack", "TanStack"),
             ("threejs", "Three.js"), ("zustand", "Zustand"), ("pnpm", "pnpm"), ("playwright", "Playwright"),
         ]),
-        (323, "#C084FC" if dark else "#BE185D", "#F472B6" if dark else "#DB2777", "#1F1238" if dark else "#4C1D24", [
+        ("be", (72, 170), "#C084FC" if dark else "#BE185D", "#F472B6" if dark else "#DB2777", "#1F1238" if dark else "#4C1D24", [
             ("nodejs", "Node.js"), ("nestjs", "NestJS"), ("postgres", "Postgres"), ("python", "Python"),
             ("strapi", "Strapi"), ("socketio", "Socket.IO"), ("redis", "Redis"), ("mongodb", "MongoDB"),
             ("elasticsearch", "Elasticsearch"),
         ]),
-        (644, "#34D399" if dark else "#047857", "#6EE7B7" if dark else "#059669", "#0D282C" if dark else "#134E4A", [
+        ("do", (42, 232), "#34D399" if dark else "#047857", "#6EE7B7" if dark else "#059669", "#0D282C" if dark else "#134E4A", [
             ("docker", "Docker"), ("git", "Git"), ("linux", "Linux"), ("vscode", "VS Code"),
             ("postman", "Postman"), ("nginx", "Nginx"), ("cloudflare", "Cloudflare"), ("traefik", "Traefik"),
             ("codex", "Codex"), ("antigravity", "Antigravity"),
         ]),
     ]
 
-    body = f'<image width="{RW}" height="{RH}" href="{frames_href}" style="image-rendering:pixelated"/>'
     txt_col = "#FFFFFF" if dark else "#1E1B4B"
     out_bd = "#090D1C" if dark else "#334155"
 
-    idx = 0
-    for gi, (gx, col, hi_col, slot_bg, items) in enumerate(GROUPS):
+    for gi, (pkey, (mx, mw), col, hi_col, slot_bg, items) in enumerate(PANELS):
+        bg_href = img64(os.path.join(HERE, "src", f"rpg_{pkey}_{mode}.png"), "image/png")
+        rdefs = (
+            '<filter id="rglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.8" result="b"/>'
+            '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+            f'<mask id="ledMask"><rect width="{PW}" height="{PH}" fill="#fff"/>'
+            f'<rect x="{mx}" y="0" width="{mw}" height="30" fill="#000"/></mask>'
+        )
+        body = f'<image width="{PW}" height="{PH}" href="{bg_href}" style="image-rendering:pixelated"/>'
         body += (
-            f'<g mask="url(#ledMask)"><rect class="ledrun" x="{gx}" y="17" width="311" height="325" fill="none" '
+            f'<g mask="url(#ledMask)"><rect class="ledrun" x="2" y="17" width="311" height="325" fill="none" '
             f'stroke="{hi_col}" stroke-width="3" stroke-dasharray="120 1160" stroke-linecap="square" '
             f'filter="url(#rglow)" style="animation-delay:{-gi*1.6:.1f}s"/>'
-            f'<rect class="ledrun" x="{gx}" y="17" width="311" height="325" fill="none" '
+            f'<rect class="ledrun" x="2" y="17" width="311" height="325" fill="none" '
             f'stroke="#FFFFFF" stroke-width="1.3" stroke-dasharray="45 1235" stroke-linecap="square" '
             f'style="animation-delay:{-gi*1.6:.1f}s"/></g>'
         )
-        # Bigger icons (50x50 inside 66x56 slots, minimal padding) + bigger bold text (12.5px), fits cleanly above bottom art!
         for k, (ikey, ilab) in enumerate(items):
             col_i, row_i = k % 4, k // 4
-            sx = gx + 14 + col_i * 72
+            sx = 16 + col_i * 72
             sy = 42 + row_i * 78
             href = rpg_icon(ikey)
-            delay = (idx * 0.19) % 3.0
+            delay = ((gi * 12 + k) * 0.19) % 3.0
             slot_path = (f"M {sx+3},{sy} L {sx+63},{sy} L {sx+63},{sy+3} L {sx+66},{sy+3} "
                          f"L {sx+66},{sy+53} L {sx+63},{sy+53} L {sx+63},{sy+56} L {sx+3},{sy+56} "
                          f"L {sx+3},{sy+53} L {sx},{sy+53} L {sx},{sy+3} L {sx+3},{sy+3} Z")
-            # In Light Mode, dark monochrome icons stay crisp white inside the dark-tinted slot_bg
             body += (
                 f'<path d="{slot_path}" fill="{slot_bg}" stroke="{out_bd}" stroke-width="3.5" shape-rendering="crispEdges"/>'
                 f'<path class="sglow" d="{slot_path}" fill="none" stroke="{col}" stroke-width="2.5" shape-rendering="crispEdges" style="animation-delay:{delay:.2f}s"/>'
                 f'<image x="{sx+12}" y="{sy+7}" width="42" height="42" href="{href}"/>'
                 f'<text x="{sx+33}" y="{sy+70}" text-anchor="middle" font-size="12.5" font-weight="800" font-family="{SANS}" fill="{txt_col}">{ilab}</text>'
             )
-            idx += 1
+        fname = f"stack_{pkey}.svg" if dark else f"stack_{pkey}_light.svg"
+        write(fname, svg(PW, PH, body, rdefs, rcss))
 
-    write("stack_grid.svg" if dark else "stack_grid_light.svg", svg(RW, RH, body, rdefs, rcss))
-
-build_rpg_stack_v2(dark=True)
-build_rpg_stack_v2(dark=False)
+build_rpg_panels(dark=True)
+build_rpg_panels(dark=False)
 print("done")
